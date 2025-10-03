@@ -1,9 +1,55 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Layout from '../components/Layout'
 import ProjectCard from '../components/ProjectCard'
 import { projects } from '../data/projects'
+import shayma from "../images/shayma-profile.jpeg"
+import emailjs from '@emailjs/browser'
 
 const IndexPage = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    message: ''
+  })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitStatus, setSubmitStatus] = useState('')
+
+  const handleInputChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    })
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    setSubmitStatus('')
+
+    try {
+      // Replace these with your EmailJS credentials
+      await emailjs.send(
+        'service_n39282d',
+        'template_pdalrzi',
+        {
+          from_name: formData.name,
+          from_email: formData.email,
+          message: formData.message,
+          to_email: 'oubaidbeldi@gmail.com'
+        },
+        'NNsEhX_Ak4otKR2nO'
+      )
+      
+      setSubmitStatus('success')
+      setFormData({ name: '', email: '', message: '' })
+    } catch (error) {
+      setSubmitStatus('error')
+      console.error('Email send error:', error)
+    }
+    
+    setIsSubmitting(false)
+  }
+
   return (
     <Layout>
       {/* Hero Section */}
@@ -34,9 +80,11 @@ const IndexPage = () => {
             <h2 className="text-4xl font-bold text-center mb-12">About Me</h2>
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div>
-                <div className="w-80 h-80 bg-gray-200 rounded-lg mx-auto flex items-center justify-center">
-                  <span className="text-gray-500">Profile Photo</span>
-                </div>
+                <img 
+                  src={shayma}
+                  alt="Shayma Bouhdid"
+                  className="w-80 h-80 rounded-lg mx-auto object-cover shadow-lg"
+                />
               </div>
               <div>
                 <h3 className="text-2xl font-semibold mb-6">Hello, I'm Shayma!</h3>
@@ -107,13 +155,17 @@ const IndexPage = () => {
                 </div>
               </div>
               <div>
-                <form className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Name
                     </label>
                     <input 
-                      type="text" 
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      required
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent"
                       placeholder="Your Name"
                     />
@@ -123,7 +175,11 @@ const IndexPage = () => {
                       Email
                     </label>
                     <input 
-                      type="email" 
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      required
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent"
                       placeholder="your.email@example.com"
                     />
@@ -134,15 +190,33 @@ const IndexPage = () => {
                     </label>
                     <textarea 
                       rows="4"
+                      name="message"
+                      value={formData.message}
+                      onChange={handleInputChange}
+                      required
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent"
                       placeholder="Tell me about your project..."
                     ></textarea>
                   </div>
+                  
+                  {submitStatus === 'success' && (
+                    <div className="p-4 bg-green-100 text-green-700 rounded-lg">
+                      Thank you! Your message has been sent successfully.
+                    </div>
+                  )}
+                  
+                  {submitStatus === 'error' && (
+                    <div className="p-4 bg-red-100 text-red-700 rounded-lg">
+                      Sorry, there was an error sending your message. Please try again.
+                    </div>
+                  )}
+                  
                   <button 
                     type="submit"
-                    className="w-full bg-gray-800 text-white py-3 rounded-lg hover:bg-gray-700 transition-colors"
+                    disabled={isSubmitting}
+                    className="w-full bg-gray-800 text-white py-3 rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50"
                   >
-                    Send Message
+                    {isSubmitting ? 'Sending...' : 'Send Message'}
                   </button>
                 </form>
               </div>
